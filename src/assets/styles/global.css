@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-djk-green: #008a3c;
+  --color-djk-dark: #005f29;
+  --color-djk-emerald: #10b981;
+  
+  /* Neuer Glas-Effekt für Karten */
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --border-glass: rgba(255, 255, 255, 0.1);
+}

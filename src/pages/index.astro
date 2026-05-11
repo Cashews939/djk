@@ -1,11 +1,122 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import { createReader } from '@keystatic/core/reader';
+import keystaticConfig from '/keystatic.config.ts';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Wichtig: Import des lokalen Hero-Bildes
+import welcomeImage from '../assets/wissen/welcome.avif';
+
+const reader = createReader(process.cwd(), keystaticConfig);
+const newsEntries = await reader.collections.news.all();
+const latestNews = newsEntries.sort((a, b) => 
+  new Date(b.entry.date).getTime() - new Date(a.entry.date).getTime()
+).slice(0, 3);
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/wissen/**/*.{jpeg,jpg,png,gif,webp,avif}');
+
+const sportarten = [
+  { name: 'Tennis', icon: '🎾', desc: 'Tradition auf Asche. 6 Plätze im Grünen.' },
+  { name: 'Tischtennis', icon: '🏓', desc: 'Power und Präzision in der Halle.' },
+  { name: 'Pickleball', icon: '🥒', desc: 'Der neue Trendsport für jedes Alter.' },
+  { name: 'Breitensport', icon: '🧘', desc: 'Turnen, Tanzen & Fitness-Angebote.' }
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="DJK Grün-Weiß Köln-Bocklemünd 1967 e.V.">
+  
+  <!-- Hero Section mit echtem Vereinsfoto -->
+  <section class="relative min-h-[90vh] flex items-center pt-20 overflow-hidden bg-white">
+    <div class="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      
+      <div class="lg:col-span-6 z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-djk-green/10 border border-djk-green/20 rounded-full text-djk-green text-xs font-bold mb-6 uppercase tracking-widest">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-djk-green opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-djk-green"></span>
+          </span>
+          Willkommen im Verein
+        </div>
+        <h1 class="text-6xl md:text-8xl font-black text-gray-900 leading-[0.85] mb-8 tracking-tighter">
+          THIS IS <br/> <span class="text-djk-green">BOCKLEMÜND.</span>
+        </h1>
+        <p class="text-xl text-gray-600 max-w-lg mb-10 leading-relaxed">
+          Bei uns steht die Gemeinschaft an erster Stelle. Entdecke unser vielfältiges Sportangebot in Köln-Bocklemünd.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="#angebot" class="bg-djk-green text-white px-8 py-4 rounded-2xl font-bold shadow-xl shadow-djk-green/20 hover:bg-djk-dark transition-all">
+            Sportarten entdecken
+          </a>
+          <a href="/kontakt" class="border-2 border-gray-200 text-gray-900 px-8 py-4 rounded-2xl font-bold hover:bg-gray-50 transition-all">
+            Mitglied werden
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Bild: Das Gruppenfoto -->
+      <div class="lg:col-span-6 relative">
+        <div class="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl border-[12px] border-white transform rotate-2 hover:rotate-0 transition-transform duration-500">
+          <Image 
+            src={welcomeImage} 
+            alt="DJK Grün-Weiß Vereinsmitglieder auf dem Tennisplatz" 
+            class="w-full h-auto object-cover"
+            loading="eager"
+          />
+        </div>
+        <!-- Dekoratives Element -->
+        <div class="absolute -bottom-10 -right-10 w-64 h-64 bg-djk-green/10 rounded-full blur-3xl -z-10"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sportangebot Sektion -->
+  <section id="angebot" class="py-32 bg-gray-50">
+    <div class="container mx-auto px-6 text-center">
+      <h2 class="text-4xl font-black mb-16 tracking-tight">VON <span class="text-djk-green italic">ASCHE</span> BIS <span class="text-djk-green italic">HALLE</span></h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {sportarten.map((s) => (
+          <div class="bg-white p-10 rounded-[2.5rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+            <div class="text-5xl mb-6 group-hover:scale-110 transition-transform inline-block">{s.icon}</div>
+            <h3 class="text-2xl font-bold mb-3">{s.name}</h3>
+            <p class="text-gray-500 text-sm leading-relaxed">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- News Section -->
+  <section class="py-32 bg-white">
+    <div class="container mx-auto px-6">
+      <div class="flex justify-between items-end mb-16">
+        <h2 class="text-4xl font-black">NEUES VOM <span class="text-djk-green">VEREIN</span></h2>
+        <a href="/news" class="text-djk-green font-bold border-b-2 border-djk-green">Alle Berichte</a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        {latestNews.map((post) => {
+          const imagePath = `/src/assets/wissen/${post.entry.image}`;
+          return (
+            <article class="group">
+              <div class="aspect-[16/10] rounded-[2rem] overflow-hidden mb-6 shadow-lg">
+                {post.entry.image && images[imagePath] ? (
+                  <Image 
+                    src={images[imagePath]()} 
+                    alt={post.entry.title}
+                    width={600}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div class="w-full h-full bg-djk-green/5 flex items-center justify-center text-djk-green font-bold">NEWS</div>
+                )}
+              </div>
+              <span class="text-xs font-bold text-djk-green uppercase tracking-widest">{post.entry.category}</span>
+              <h3 class="text-xl font-bold mt-2 group-hover:text-djk-green transition-colors leading-tight">{post.entry.title}</h3>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
 </Layout>
